@@ -129,4 +129,35 @@ Error generating stack: `+r.message+`
     }catch(e){ toast('مش قادر يعمل ملف PDF'); }
   };
 })();
-</script></body></html>
+</script><style>
+/* ===== patch 2026-12-30 (أ): مساحة فاضية على شمال السبورة عشان القلم ما يعلقش تحت شريط الأدوات ===== */
+@media (min-width:701px){ .wb{padding-left:76px !important} }
+.dock{pointer-events:none !important}
+.dock>*{pointer-events:auto}
+/* ===== patch 2026-12-30 (ب): لوحة الاختيارات تطفو جانب الشريط وتختفي أول ما تختار ===== */
+.dock .opts{position:fixed !important;left:64px;top:56px;right:auto;bottom:auto;width:min(330px,calc(100vw - 84px));max-height:calc(100vh - 76px);overflow-y:auto;z-index:31;flex-direction:column;align-items:stretch;gap:10px;border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px #141e3c33}
+.dock .opts .cols{flex-wrap:wrap;justify-content:center}
+</style>
+<script>
+/* ===== patch 2026-12-30: الاختيارات تختفي بعد اختيار اللون أو نوع القلم أو السُمك، وترجع بضغطة على شريط الأدوات ===== */
+(function(){
+  if(window.__wbPickHide) return; window.__wbPickHide=1;
+  function hide(){ document.body.classList.add('wb-writing'); }
+  function later(fn){ setTimeout(fn,0); }
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('.dock .opts .cols button.cdot')||t.closest('.dock .opts .pks .chip')) later(hide);
+  },true);
+  document.addEventListener('change',function(e){
+    var t=e.target; if(t&&t.matches&&t.matches('.dock .opts .cols input[type=color]')) later(hide);
+  },true);
+  document.addEventListener('pointerup',function(e){
+    var t=e.target; if(t&&t.closest&&t.closest('.dock .opts input[type=range]')) later(hide);
+  },true);
+  document.addEventListener('keyup',function(e){
+    var t=e.target; if(!t||!t.closest||!t.closest('.dock .opts input[type=range]')) return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End') later(hide);
+  },true);
+})();
+</script>
+</body></html>
